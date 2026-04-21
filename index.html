@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>心途向导 | 性格·城市匹配测试</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+            color: #0f172a;
+            line-height: 1.5;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.12);
+            color: #4f46e5;
+            font-weight: 600;
+            padding: 0.25rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            margin-bottom: 0.8rem;
+        }
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e1b4b, #4f46e5);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .subhead {
+            color: #475569;
+            margin-top: 0.5rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 2rem;
+            box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.1);
+            padding: 1.8rem 2rem;
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.6);
+            margin-bottom: 2rem;
+        }
+
+        .welcome-container {
+            text-align: center;
+            padding: 1rem;
+        }
+        .cute-animation {
+            font-size: 4rem;
+            animation: float 2s ease-in-out infinite;
+            display: inline-block;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .start-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 3rem;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+        }
+        .start-btn:hover {
+            background: #4338ca;
+            transform: scale(0.96);
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        .progress-track {
+            flex: 1;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #818cf8);
+            transition: width 0.3s;
+        }
+        .q-counter {
+            background: #eef2ff;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 1rem 0 1.8rem;
+            color: #0f172a;
+        }
+
+        .options-scale {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: space-between;
+            margin: 1.8rem 0 2rem;
+        }
+        .scale-opt {
+            flex: 1;
+            min-width: 60px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 2rem;
+            text-align: center;
+            padding: 0.6rem 0.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .scale-opt:hover {
+            background: #e0e7ff;
+            border-color: #a5b4fc;
+        }
+        .scale-opt.selected {
+            background: #4f46e5;
+            border-color: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 10px rgba(79,70,229,0.3);
+        }
+        .opt-label {
+            font-size: 0.65rem;
+            display: block;
+            opacity: 0.8;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+        .btn {
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            background: #f1f5f9;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+        .btn-primary:hover { background: #4338ca; }
+
+        .result-section {
+            animation: fadeIn 0.4s ease;
+        }
+        .city-match-card {
+            background: linear-gradient(120deg, #f0fdf4, #ecfdf5);
+            border-radius: 1.8rem;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .top-city {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0f766e;
+        }
+        .match-score {
+            font-size: 1rem;
+            color: #2c5f6e;
+        }
+        .chart-container {
+            max-width: 550px;
+            margin: 1.5rem auto;
+        }
+        .career-advice {
+            background: #fefce8;
+            border-left: 6px solid #eab308;
+            padding: 1.2rem;
+            border-radius: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .restart-btn {
+            background: #334155;
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 2rem;
+            border: none;
+            cursor: pointer;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6c7a8e;
+            margin-top: 2rem;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        @media (max-width: 640px) {
+            .card { padding: 1.2rem; }
+            .question-text { font-size: 1.2rem; }
+            .scale-opt { font-size: 0.75rem; min-width: 55px; }
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="badge"><i class="fas fa-map-marked-alt"></i> 城市人格共振</div>
+        <h1>测测你的灵魂归属城市</h1>
+        <div class="subhead">25道情境题 · 发现与你同频的未来之城</div>
+    </div>
+
+    <div class="card" id="appCard">
+        <div id="dynamicContent"></div>
+    </div>
+    <footer>✨ 基于心理地理学 + 职业倾向模型 · 让城市为你赋能 ✨</footer>
+</div>
+
+<script>
+    // ---------- 25题性格测试（覆盖五大特质：开放性、社交性、稳定性、进取性、宜人性）----------
+    const questions = [
+        { text: "我喜欢尝试新餐厅、新活动，不愿意日复一日重复。", trait: "openness", weight: 1 },
+        { text: "周末我宁愿宅家看书/追剧，也不愿参加多人聚会。", trait: "sociability", weight: -1 },
+        { text: "面对突发变化，我能保持冷静，快速调整计划。", trait: "stability", weight: 1 },
+        { text: "我很享受成为众人焦点，喜欢演讲或组织活动。", trait: "sociability", weight: 1 },
+        { text: "工作中我追求效率和成就，喜欢挑战高目标。", trait: "ambition", weight: 1 },
+        { text: "我常常为他人着想，容易体谅别人的难处。", trait: "agreeableness", weight: 1 },
+        { text: "我对艺术、哲学、抽象概念有浓厚兴趣。", trait: "openness", weight: 1 },
+        { text: "压力大时我容易失眠或烦躁，需要较长时间恢复。", trait: "stability", weight: -1 },
+        { text: "我更喜欢有明确规则和稳定节奏的生活。", trait: "openness", weight: -1 },
+        { text: "朋友遇到困难总会先找我倾诉。", trait: "agreeableness", weight: 1 },
+        { text: "我想在职业上快速晋升，愿意承担更多责任。", trait: "ambition", weight: 1 },
+        { text: "我喜欢热闹，人多的地方让我充满能量。", trait: "sociability", weight: 1 },
+        { text: "我喜欢学习新技能，即便和当前工作无关。", trait: "openness", weight: 1 },
+        { text: "情绪低落时我能较快自我调节。", trait: "stability", weight: 1 },
+        { text: "我很在意团队氛围，不愿与人发生冲突。", trait: "agreeableness", weight: 1 },
+        { text: "我更愿意在一线城市拼搏，而非安逸小城。", trait: "ambition", weight: 1 },
+        { text: "我很少主动结识陌生人，社交圈较固定。", trait: "sociability", weight: -1 },
+        { text: "我喜欢制定详细计划并严格执行。", trait: "stability", weight: 1 },
+        { text: "我容易被创意和新兴事物吸引。", trait: "openness", weight: 1 },
+        { text: "竞争能激发我的斗志，我喜欢赢。", trait: "ambition", weight: 1 },
+        { text: "我会优先考虑他人感受，哪怕牺牲效率。", trait: "agreeableness", weight: 1 },
+        { text: "独处时我也不会感到无聊或焦虑。", trait: "stability", weight: 1 },
+        { text: "我热衷于参与志愿者或社区活动。", trait: "agreeableness", weight: 1 },
+        { text: "我认为成功比快乐更重要。", trait: "ambition", weight: 1 },
+        { text: "我经常去美术馆、音乐节或文化展览。", trait: "openness", weight: 1 }
+    ];
+
+    // ---------- 城市库（超一线+一线+新一线+热门二线，共28个）----------
+    const cities = [
+        { name: "上海", tag: "魔都·机遇之都", openness: 88, sociability: 82, stability: 62, ambition: 96, agreeableness: 64, icon: "🏙️", career: "金融、科技、时尚、咨询。适合野心家与效率狂。" },
+        { name: "北京", tag: "帝都·资源高地", openness: 85, sociability: 78, stability: 64, ambition: 94, agreeableness: 66, icon: "🏛️", career: "教育、文化、央企、科研。资源密集，适合长远规划者。" },
+        { name: "深圳", tag: "创新引擎", openness: 94, sociability: 80, stability: 56, ambition: 98, agreeableness: 60, icon: "⚡", career: "硬件、科技研发、跨境贸易。冒险者的乐园。" },
+        { name: "广州", tag: "商贸之都", openness: 82, sociability: 84, stability: 68, ambition: 86, agreeableness: 72, icon: "🌆", career: "外贸、快消、电商。务实与包容兼具。" },
+        { name: "杭州", tag: "数字诗意", openness: 90, sociability: 72, stability: 70, ambition: 88, agreeableness: 74, icon: "🌿", career: "电商、设计、新媒体、创业。自然与创新共生。" },
+        { name: "成都", tag: "天府·安逸烟火", openness: 78, sociability: 86, stability: 78, ambition: 52, agreeableness: 92, icon: "🐼", career: "文化创意、互联网、美食、社群运营。生活平衡。" },
+        { name: "南京", tag: "六朝古韵", openness: 80, sociability: 70, stability: 80, ambition: 72, agreeableness: 78, icon: "🏯", career: "教育、软件、文旅。稳重而有底蕴。" },
+        { name: "武汉", tag: "九省通衢", openness: 82, sociability: 76, stability: 68, ambition: 78, agreeableness: 70, icon: "🌉", career: "光电子、生物医药、交通物流。拼搏之城。" },
+        { name: "西安", tag: "千年古都", openness: 76, sociability: 68, stability: 82, ambition: 66, agreeableness: 76, icon: "🏺", career: "军工、文旅、高教。历史与现代交融。" },
+        { name: "苏州", tag: "园林精致", openness: 78, sociability: 68, stability: 84, ambition: 70, agreeableness: 80, icon: "🏯", career: "制造业、设计、外企。秩序感强且细腻。" },
+        { name: "重庆", tag: "8D魔幻", openness: 80, sociability: 78, stability: 70, ambition: 72, agreeableness: 76, icon: "🌶️", career: "汽车、电子、文旅。热情与活力。" },
+        { name: "长沙", tag: "娱乐星城", openness: 84, sociability: 84, stability: 66, ambition: 74, agreeableness: 78, icon: "🎬", career: "传媒、文娱、餐饮。年轻化强。" },
+        { name: "天津", tag: "津门故里", openness: 72, sociability: 70, stability: 76, ambition: 64, agreeableness: 72, icon: "🏭", career: "制造、港口、教育。低调务实。" },
+        { name: "郑州", tag: "商都枢纽", openness: 74, sociability: 74, stability: 72, ambition: 74, agreeableness: 68, icon: "🚆", career: "物流、制造、商贸。中原核心。" },
+        { name: "青岛", tag: "帆船之都", openness: 76, sociability: 72, stability: 80, ambition: 66, agreeableness: 78, icon: "⛵", career: "海洋经济、旅游、家电。宜居宜业。" },
+        { name: "宁波", tag: "港通天下", openness: 78, sociability: 68, stability: 78, ambition: 76, agreeableness: 74, icon: "⚓", career: "外贸、制造、港口。实干之城。" },
+        { name: "合肥", tag: "科技新星", openness: 82, sociability: 66, stability: 74, ambition: 80, agreeableness: 70, icon: "🔬", career: "显示、半导体、新能源。后起之秀。" },
+        { name: "昆明", tag: "春城慢活", openness: 68, sociability: 66, stability: 86, ambition: 48, agreeableness: 84, icon: "🌸", career: "康养、旅游、生态。高敏感者福地。" },
+        { name: "厦门", tag: "海上花园", openness: 82, sociability: 70, stability: 74, ambition: 62, agreeableness: 80, icon: "🌊", career: "旅游、文创、软件。文艺清新。" },
+        { name: "沈阳", tag: "共和国长子", openness: 70, sociability: 68, stability: 72, ambition: 62, agreeableness: 70, icon: "🏭", career: "装备制造、汽车。重塑转型。" },
+        { name: "济南", tag: "泉城", openness: 72, sociability: 70, stability: 78, ambition: 66, agreeableness: 74, icon: "⛲", career: "教育、医疗、软件。稳中有进。" },
+        { name: "福州", tag: "有福之州", openness: 74, sociability: 68, stability: 76, ambition: 68, agreeableness: 76, icon: "🌳", career: "数字经济、纺织。温和进取。" },
+        { name: "无锡", tag: "太湖明珠", openness: 74, sociability: 66, stability: 82, ambition: 70, agreeableness: 74, icon: "🏞️", career: "制造、物联网。精致务实。" },
+        { name: "佛山", tag: "岭南智造", openness: 72, sociability: 72, stability: 70, ambition: 76, agreeableness: 70, icon: "🏺", career: "家电、陶瓷、家具。民营经济活跃。" },
+        { name: "东莞", tag: "世界工厂", openness: 76, sociability: 70, stability: 66, ambition: 80, agreeableness: 64, icon: "🏭", career: "电子、制造。转型中的活力。" },
+        { name: "贵阳", tag: "大数据之都", openness: 78, sociability: 68, stability: 72, ambition: 68, agreeableness: 72, icon: "☁️", career: "大数据、生态。潜力之城。" },
+        { name: "南宁", tag: "绿城", openness: 70, sociability: 72, stability: 74, ambition: 60, agreeableness: 78, icon: "🌴", career: "东盟贸易、文旅。休闲与机遇并存。" },
+        { name: "哈尔滨", tag: "冰城夏都", openness: 72, sociability: 74, stability: 68, ambition: 58, agreeableness: 76, icon: "❄️", career: "冰雪经济、对俄贸易。特色鲜明。" }
+    ];
+
+    let userAnswers = new Array(questions.length).fill(null);
+    let currentIndex = 0;
+    let testActive = false;
+    let testCompleted = false;
+    let chartInstance = null;
+
+    const dynamicContainer = document.getElementById("dynamicContent");
+
+    function showWelcome() {
+        testActive = false;
+        testCompleted = false;
+        const welcomeHtml = `
+            <div class="welcome-container">
+                <div class="cute-animation">🗺️🧭✨</div>
+                <p style="margin: 1rem 0; font-size: 1.1rem;">25道情境题 · 发现与你灵魂共振的城市</p>
+                <p style="color: #4b5563; margin-bottom: 1rem;">测完你将获得：匹配度TOP城市 + 专属择业指南</p>
+                <button class="start-btn" id="startTestBtn"><i class="fas fa-compass"></i> 开始探索</button>
+            </div>
+        `;
+        dynamicContainer.innerHTML = welcomeHtml;
+        document.getElementById("startTestBtn")?.addEventListener("click", startTest);
+    }
+
+    function startTest() {
+        userAnswers = new Array(questions.length).fill(null);
+        currentIndex = 0;
+        testActive = true;
+        testCompleted = false;
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (!testActive || testCompleted) return;
+        const q = questions[currentIndex];
+        const selected = userAnswers[currentIndex];
+        const options = [
+            { val: 1, label: "非常不符", sub: "完全不是" },
+            { val: 2, label: "不太符合", sub: "偶尔像" },
+            { val: 3, label: "中立", sub: "说不准" },
+            { val: 4, label: "比较符合", sub: "多数情况" },
+            { val: 5, label: "非常符合", sub: "就是我" }
+        ];
+        const progressPercent = ((currentIndex+1)/questions.length)*100;
+        let optsHtml = '';
+        options.forEach(opt => {
+            const isSelected = (selected === opt.val);
+            optsHtml += `
+                <div class="scale-opt ${isSelected ? 'selected' : ''}" data-val="${opt.val}">
+                    ${opt.val}<span class="opt-label">${opt.label}</span>
+                </div>
+            `;
+        });
+        const html = `
+            <div class="fade-in">
+                <div class="quiz-header">
+                    <div class="progress-track"><div class="progress-fill" style="width: ${progressPercent}%;"></div></div>
+                    <div class="q-counter"><i class="far fa-question-circle"></i> ${currentIndex+1}/${questions.length}</div>
+                </div>
+                <div class="question-text">${escapeHtml(q.text)}</div>
+                <div class="options-scale" id="scaleContainer">${optsHtml}</div>
+                <div class="nav-buttons">
+                    <button class="btn" id="prevBtn" ${currentIndex === 0 ? 'disabled style="opacity:0.5;"' : ''}><i class="fas fa-arrow-left"></i> 上一题</button>
+                    <button class="btn btn-primary" id="nextBtn">${currentIndex === questions.length-1 ? '查看结果' : '下一题'}</button>
+                </div>
+            </div>
+        `;
+        dynamicContainer.innerHTML = html;
+
+        document.querySelectorAll('.scale-opt').forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                const val = parseInt(opt.dataset.val);
+                userAnswers[currentIndex] = val;
+                renderQuestion();
+            });
+        });
+        document.getElementById("prevBtn")?.addEventListener("click", goPrev);
+        document.getElementById("nextBtn")?.addEventListener("click", goNext);
+    }
+
+    function goPrev() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+        }
+    }
+
+    function goNext() {
+        if (userAnswers[currentIndex] === null) {
+            showToast("请选择一个选项，让结果更准确 🌟");
+            return;
+        }
+        if (currentIndex === questions.length - 1) {
+            if (userAnswers.every(v => v !== null)) {
+                testActive = false;
+                testCompleted = true;
+                computeAndShowResult();
+            } else {
+                showToast("请完成所有题目，找到你的灵魂之城~");
+            }
+        } else {
+            currentIndex++;
+            renderQuestion();
+        }
+    }
+
+    function showToast(msg) {
+        let toast = document.createElement('div');
+        toast.innerText = msg;
+        toast.style.position = 'fixed';
+        toast.style.bottom = '30px';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.backgroundColor = '#1e293b';
+        toast.style.color = 'white';
+        toast.style.padding = '10px 20px';
+        toast.style.borderRadius = '40px';
+        toast.style.fontSize = '0.8rem';
+        toast.style.zIndex = '1000';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+
+    function computeUserTraits() {
+        let traitScores = { openness: 0, sociability: 0, stability: 0, ambition: 0, agreeableness: 0 };
+        let traitCount = { openness: 0, sociability: 0, stability: 0, ambition: 0, agreeableness: 0 };
+        for (let i = 0; i < questions.length; i++) {
+            const q = questions[i];
+            let score = userAnswers[i];
+            let adjusted = q.weight === 1 ? score : (6 - score);
+            let norm = ((adjusted - 1) / 4) * 100;
+            traitScores[q.trait] += norm;
+            traitCount[q.trait]++;
+        }
+        for (let t in traitScores) {
+            if (traitCount[t] > 0) traitScores[t] = traitScores[t] / traitCount[t];
+            else traitScores[t] = 50;
+        }
+        return traitScores;
+    }
+
+    function computeCityMatches(userTraits) {
+        const results = [];
+        for (let city of cities) {
+            const cityVec = [city.openness, city.sociability, city.stability, city.ambition, city.agreeableness];
+            const userVec = [userTraits.openness, userTraits.sociability, userTraits.stability, userTraits.ambition, userTraits.agreeableness];
+            let dot = 0, magU = 0, magC = 0;
+            for (let i=0; i<5; i++) {
+                dot += userVec[i] * cityVec[i];
+                magU += userVec[i] * userVec[i];
+                magC += cityVec[i] * cityVec[i];
+            }
+            let similarity = dot / (Math.sqrt(magU) * Math.sqrt(magC) + 1e-6);
+            let matchPercent = Math.min(100, Math.max(0, Math.round(similarity * 100)));
+            results.push({
+                name: city.name,
+                tag: city.tag,
+                icon: city.icon,
+                match: matchPercent,
+                careerAdvice: city.career
+            });
+        }
+        results.sort((a,b) => b.match - a.match);
+        return results;
+    }
+
+    function generateCareerAdvice(matchedCities, topCity) {
+        let base = topCity.careerAdvice;
+        let extra = "";
+        if (matchedCities[1] && matchedCities[1].match > 70) {
+            extra = ` 同时，${matchedCities[1].name} 也适合你，可关注 ${matchedCities[1].careerAdvice.split("。")[0]} 领域。`;
+        }
+        if (matchedCities[2] && matchedCities[2].match > 68) {
+            extra += ` 此外，${matchedCities[2].name} 也值得探索。`;
+        }
+        return base + extra;
+    }
+
+    async function computeAndShowResult() {
+        const userTraits = computeUserTraits();
+        const matches = computeCityMatches(userTraits);
+        const topCity = matches[0];
+        const careerAdviceFull = generateCareerAdvice(matches, topCity);
+        
+        const chartCities = matches.slice(0, 8).map(c => c.name);
+        const chartScores = matches.slice(0, 8).map(c => c.match);
+        
+        const resultHtml = `
+            <div class="result-section">
+                <div class="city-match-card">
+                    <div style="font-size: 2.5rem;">${topCity.icon}</div>
+                    <div class="top-city">${topCity.name} · ${topCity.tag}</div>
+                    <div class="match-score">匹配度 ${topCity.match}% · 灵魂同频指数 ⭐️⭐️⭐️⭐️</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="matchChart" width="500" height="320" style="max-width:100%; height:auto;"></canvas>
+                </div>
+                <div class="career-advice">
+                    <h3 style="display:flex; gap:8px; align-items:center;"><i class="fas fa-briefcase"></i> 未来择业建议</h3>
+                    <p style="margin-top:8px;">${escapeHtml(careerAdviceFull)}</p>
+                    <p style="margin-top:12px; background:#fff9db; padding:8px; border-radius:16px;"><i class="fas fa-city"></i> 城市性格速写：${topCity.tag} · 你的特质与当地文化高度共振，更容易获得归属感与发展机遇。</p>
+                </div>
+                <div style="text-align:center; margin-top:1.5rem;">
+                    <button class="restart-btn" id="restartAllBtn"><i class="fas fa-sync-alt"></i> 重新测试</button>
+                </div>
+                <div class="footer-note" style="margin-top:1rem; font-size:0.7rem;">✨ 基于五大性格特质模型 · 覆盖28座城市 · 让你的职业与生活方向更清晰 ✨</div>
+            </div>
+        `;
+        dynamicContainer.innerHTML = resultHtml;
+        
+        const ctx = document.getElementById('matchChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartCities,
+                datasets: [{
+                    label: '匹配度 (%)',
+                    data: chartScores,
+                    backgroundColor: 'rgba(79, 70, 229, 0.7)',
+                    borderColor: '#4f46e5',
+                    borderWidth: 1,
+                    borderRadius: 8,
+                    barPercentage: 0.7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: { beginAtZero: true, max: 100, title: { display: true, text: '匹配百分比', color: '#475569' }, grid: { color: '#e2e8f0' } },
+                    x: { title: { display: true, text: '城市', color: '#475569' }, ticks: { font: { size: 11 }, maxRotation: 45, minRotation: 45 } }
+                },
+                plugins: {
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.raw}% 适配度` } },
+                    legend: { position: 'top' }
+                }
+            }
+        });
+        
+        document.getElementById('restartAllBtn')?.addEventListener('click', resetToWelcome);
+    }
+
+    function resetToWelcome() {
+        userAnswers = new Array(questions.length).fill(null);
+        currentIndex = 0;
+        testActive = false;
+        testCompleted = false;
+        if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+        showWelcome();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    showWelcome();
+</script>
+</body>
+</html>
